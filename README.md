@@ -4,7 +4,7 @@
 
 Morphe patches that declutter shopping apps: browse the products, skip the ads and the upsells.
 
-Supported today: **Meesho** 30.0 and 29.9. More shopping apps may follow in the same bundle.
+Supported today: **Meesho** 30.1, 30.0 and 29.9. More shopping apps may follow in the same bundle.
 
 ## How to use
 
@@ -22,7 +22,8 @@ Tap **Apply & reopen Meesho** to rebuild the tabs and profile; you stay signed i
 Backup exports your settings as JSON (clipboard or share sheet) and imports them back. About shows the version and links to this repo.
 
 On new installs, ad and finance-promotion hiding, product-only ratings and telemetry blocking are
-on. Sorting and layout changes are off; the tab bar keeps Meesho's order. Saved choices are preserved.
+on. Sorting, the rating filter and layout changes are off; the tab bar keeps Meesho's order.
+Saved choices are preserved. Rating filter limits are included in JSON backups; older backups leave them unchanged.
 
 ## What the Meesho patches do
 
@@ -34,24 +35,42 @@ on. Sorting and layout changes are off; the tab bar keeps Meesho's order. Saved 
 - **Sort by rating count:** sorts each search page by rating count, and adds a floating
   **Sort loaded** button on search and category pages that re-sorts everything loaded so far.
 - **Feed reels:** removes reel cards from feeds; the video tab stays.
+- **Tap-to-play product videos:** starts product gallery and product picture-in-picture video models paused.
+  Manual play/pause and the video tab are unchanged.
+- **Screenshot-sharing prompts:** optionally hides product screenshot share nudges, including the rich nudge.
+  Screenshots and manual sharing remain available.
+- **Promotional countdowns:** optionally hides product sale and flash-offer timers, without changing prices,
+  stock, discounts or the actual offer expiry.
+- **Voice-assistant nudges:** optionally stops unsolicited voice nudges, including zero-click and sort/filter
+  nudges. The assistant entry point, microphone and intentional conversations are unchanged.
+- **Product rating filter:** opt-in minimum stars and number of product ratings for loaded search/category
+  pages, with an explicit choice to keep unrated products. Starts at 4.0 stars / 50 ratings, keeping unrated
+  products; edit **Rating filter limits** before enabling it. Supplier ratings are never used.
 - **Pay Later:** hides the secondary price in listings, the "Pay next month" product banner and the
   loan and Pay Later entries in Profile. Payment and checkout are unchanged.
 - **Recommendation trays:** optionally hides the Gold, "You may also like" and related category rows in search, the recently viewed category shelf on home, and Similar Products rows in search, category pages and the home feed.
 - **Tab bar:** pick and reorder up to 5 tabs (Account included; untick Loans to drop it), and optionally hide Account in
-  the home header (off by default).
-- **Block analytics and telemetry:** stops Meesho's event uploads (which also carry the SMS inbox
+  the home header (off by default). Customized tabs switch without the native tab-shuffling animation.
+- **Block analytics and telemetry:** disables session recording and replay uploads through Meesho's native
+  replay-enabled gate in 30.1 (the recorder is absent in 29.9/30.0), stops Meesho's event uploads (which also carry the SMS inbox
   and device-data uploads), OTPless and Juspay logs, and opts out of AppsFlyer, Facebook and
   Firebase analytics. Login, payments and fraud checks (Shield, Juspay, NPCI, Truecaller) and
   Crashlytics are left alone.
 
-Known limits: the bottom-tab toggles match the English tab names. Sorting only covers products that
-are already loaded; unloaded pages are not fetched in advance.
+Known limits: sorting and rating filters only cover returned pages; unloaded pages are not fetched in
+advance. Filtering can leave a page empty; pagination cursors and server totals are preserved. Timers,
+nudges and replay depend on Meesho's configuration, so their code may be present without being active.
+Force-stop and reopen Meesho after changing replay blocking, so an already-running recorder is stopped.
 
 ## Privacy
 
 The patches add no network calls, analytics or tracking. They edit Meesho's own API responses
-on the device, store only on/off switches in app-private preferences, and never log
+on the device, store switches, tab choices and rating thresholds in app-private preferences, and never log
 response bodies or account data.
+
+These patches do not bypass app-integrity or anti-fraud checks, alter login/payment requests, or send
+fabricated playback, sharing or recording events. Repackaging or missing telemetry may still be observable;
+there is no guarantee that a modified app is undetectable or that an account cannot be restricted.
 
 ## Patches list
 
@@ -91,7 +110,7 @@ response bodies or account data.
 - Requires JDK 17+, the Android SDK and a GitHub token with `read:packages`
   (`gpr.user`/`gpr.key` in `~/.gradle/gradle.properties`) to fetch the Morphe Gradle plugin.
 - `./gradlew test` runs the extension tests; `./gradlew buildAndroid` writes `patches/build/libs/patches-*.mpp`.
-- `scripts/check-meesho-apk.py <dexdump> <patched.apk> 29.9|30.0` checks the injected bytecode in a patched APK.
+- `scripts/check-meesho-apk.py <dexdump> <patched.apk> 29.9|30.0|30.1` checks the injected bytecode in a patched APK.
 - Use semantic commits (`feat:`, `fix:`, `chore:`). Releases are manual: run `release.yml` from the Actions tab
   (or `gh workflow run release.yml --ref main`); `dev` produces pre-releases.
 
