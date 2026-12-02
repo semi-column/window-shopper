@@ -85,3 +85,14 @@ val hideAdsAndSponsored = bytecodePatch(
         enableMarker(SEARCH, "hideAdsEnabled")
     }
 }
+
+val sortByRatingCount = bytecodePatch(
+    name = "Sort loaded Amazon results by rating count",
+    description = "Sorts loaded Amazon search products by rating count, and Amazon Now results by price or displayed quantity. Does not fetch unloaded results.",
+) {
+    compatibleWith(AMAZON)
+    dependsOn(amazonContent)
+    execute {
+        enableMarker(SEARCH, "sortEnabled")
+    }
+}
