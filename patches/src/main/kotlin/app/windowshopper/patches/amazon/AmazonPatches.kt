@@ -190,3 +190,71 @@ val shoppingTapToPlay = bytecodePatch(
         }
     }
 }
+
+val optionalTabShortcuts = bytecodePatch(
+    name = "Choose optional Tab bar shortcuts",
+    description = "Optionally hides Rufus and Amazon Pay Tab bar shortcuts using native optional-tab handling. Other entry points and essential tabs stay unchanged.",
+) {
+    compatibleWith(AMAZON)
+    dependsOn(amazonExtension)
+    val hideRufus by booleanOption(
+        key = "hideRufus",
+        default = true,
+        title = "Hide Rufus tab",
+        description = "Hide only the Rufus Tab bar shortcut; other Rufus entry points remain available.",
+        required = true,
+    )
+    val hidePay by booleanOption(
+        key = "hideAmazonPay",
+        default = false,
+        title = "Hide Amazon Pay tab",
+        description = "Hide only the Amazon Pay Tab bar shortcut, not payments or other Amazon Pay entry points.",
+        required = true,
+    )
+    execute {
+        enableMarker(SETTINGS, "optionalTabsAvailable")
+        for ((name, enabled) in listOf("hideRufusTab" to hideRufus, "hidePayTab" to hidePay)) {
+            val marker = mutableClassDefBy(SHOPPING).methods.single {
+                it.name == name && it.returnType == "Z" && it.parameterTypes.isEmpty()
+            }
+            marker.replaceInstruction(0, "const/4 v0, ${if (enabled == true) "0x1" else "0x0"}")
+        }
+        val create = mutableClassDefBy("Lcom/amazon/mShop/bottomTabs/ConfigurableTabFactory;").methods.single {
+            it.name == "createControllerAndGenerator" && it.returnType == "Lkotlin/Pair;" &&
+                it.parameterTypes.map(CharSequence::toString) == listOf(
+                    "Lcom/amazon/mShop/configchrome/BottomNavItem;", "I")
+        }
+        check(create.implementation!!.registerCount > 3) { "Optional tab hook needs a local register" }
+        create.addInstructionsWithLabels(0, """
+            invoke-virtual/range {p1 .. p1}, Lcom/amazon/mShop/configchrome/BottomNavItem;->getType()Ljava/lang/String;
+            move-result-object v0
+            invoke-static {v0}, $SHOPPING->hideTab(Ljava/lang/String;)Z
+            move-result v0
+            if-eqz v0, :original
+            const/4 v0, 0x0
+            return-object v0
+        """.trimIndent(), ExternalLabel("original", create.implementation!!.instructions.first()))
+        val visible = mutableClassDefBy("Lcom/amazon/mShop/chrome/bottomtabs/BaseTabController;").methods.single {
+            it.name == "isVisible" && it.parameterTypes.isEmpty() && it.returnType == "Z"
+        }
+        val implementation = visible.implementation!!
+        check(implementation.registerCount == 1 && implementation.instructions.size == 2 &&
+            (implementation.instructions[0] as? NarrowLiteralInstruction)?.narrowLiteral == 1 &&
+            implementation.instructions[1].opcode == Opcode.RETURN) { "Unexpected native Tab visibility method" }
+        visible.replaceInstruction(0,
+            "invoke-static/range {p0 .. p0}, $SHOPPING->showController(Ljava/lang/Object;)Z")
+        visible.addInstructions(1, "move-result p0")
+        val ingress = mutableClassDefBy("Lcom/google/android/material/tabs/AmazonTabLayout;").methods.single {
+            it.name == "isRufusIngressTab" && it.returnType == "Z" &&
+                it.parameterTypes.map(CharSequence::toString) == listOf("Lcom/google/android/material/tabs/TabLayout\$Tab;")
+        }
+        val instructions = ingress.implementation!!.instructions
+        val layoutCheck = (instructions.firstOrNull() as? ReferenceInstruction)?.reference as? MethodReference
+        check(layoutCheck?.definingClass == "Lcom/amazon/mShop/weblab/WeblabHelper;" &&
+            layoutCheck.name == "isConfigurableBottomTabsEnabled" &&
+            instructions.getOrNull(2)?.opcode == Opcode.IF_EQZ &&
+            instructions.getOrNull(3)?.opcode == Opcode.SGET_OBJECT) { "Unexpected native Rufus tab identification" }
+        // The last tab can now be Menu; use the existing stack-tag branch in both layouts.
+        ingress.replaceInstruction(2, "nop")
+    }
+}
