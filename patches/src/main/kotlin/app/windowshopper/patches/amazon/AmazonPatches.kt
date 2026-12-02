@@ -123,3 +123,27 @@ val hideCartRecommendationTrays = bytecodePatch(
     dependsOn(amazonContent)
     execute { enableMarker("Lapp/windowshopper/extension/amazon/Cart;", "enabled") }
 }
+
+val quietRufusCues = bytecodePatch(
+    name = "Quiet Rufus proactive cues",
+    description = "Stops unsolicited Rufus cue animations without disabling manual Rufus entry, eligibility or request handling.",
+) {
+    compatibleWith(AMAZON)
+    dependsOn(amazonExtension)
+    execute {
+        enableMarker(SETTINGS, "quietRufusAvailable")
+        val manager = mutableClassDefBy("Lcom/amazon/mShop/savX/manager/proactivecue/SavXProactiveCueManager;")
+        val show = manager.methods.single {
+            it.name == "onProactiveSignal\$lambda\$0" && it.returnType == "V" &&
+                it.parameterTypes.map(CharSequence::toString) == listOf(
+                    "Lcom/amazon/mShop/savX/service/SavXTabBarService;", manager.type)
+        }
+        check(show.implementation!!.registerCount > 2) { "Rufus cue hook needs a local register" }
+        show.addInstructionsWithLabels(0, """
+            invoke-static {}, $SETTINGS->quietRufus()Z
+            move-result v0
+            if-eqz v0, :original
+            return-void
+        """.trimIndent(), ExternalLabel("original", show.implementation!!.instructions.first()))
+    }
+}
