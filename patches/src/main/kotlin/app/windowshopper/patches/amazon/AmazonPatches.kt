@@ -1,0 +1,76 @@
+package app.windowshopper.patches.amazon
+
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.AppTarget
+import app.morphe.patcher.patch.Compatibility
+import app.morphe.patcher.patch.BytecodePatchContext
+import app.morphe.patcher.patch.booleanOption
+import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.util.smali.ExternalLabel
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+
+private const val SHOPPING = "Lapp/windowshopper/extension/amazon/Shopping;"
+private const val SEARCH = "Lapp/windowshopper/extension/amazon/Search;"
+private const val SETTINGS = "Lapp/windowshopper/extension/amazon/Settings;"
+private val AMAZON = Compatibility(
+    packageName = "in.amazon.mShop.android.shopping",
+    name = "Amazon India",
+    appIconColor = 0xFF9900,
+    targets = listOf(AppTarget(version = "32.20.2.300")),
+)
+
+private val amazonExtension = bytecodePatch {
+    compatibleWith(AMAZON)
+    extendWith("extensions/amazon.mpe")
+    execute {
+        mutableClassDefBy("Lcom/amazon/mShop/MShopApplication;").methods.single {
+            it.name == "onCreate" && it.parameterTypes.isEmpty() && it.returnType == "V"
+        }.addInstructions(0, "invoke-static/range {p0 .. p0}, $SETTINGS->initialize(Landroid/content/Context;)V")
+        val menu = mutableClassDefBy("Lcom/amazon/mobile/ssnap/SsnapFragmentImpl;").methods.single {
+            it.name == "onViewCreated" && it.parameterTypes.map(CharSequence::toString) ==
+                listOf("Landroid/view/View;", "Landroid/os/Bundle;") && it.returnType == "V"
+        }
+        menu.addInstructions(0,
+            "invoke-static/range {p0 .. p1}, Lapp/windowshopper/extension/amazon/SettingsUi;->addMenuEntry(Ljava/lang/Object;Landroid/view/View;)V")
+    }
+}
+
+private fun BytecodePatchContext.enableMarker(owner: String, name: String) {
+    mutableClassDefBy(owner).methods.single {
+        it.name == name && it.returnType == "Z" && it.parameterTypes.isEmpty()
+    }.replaceInstruction(0, "const/4 v0, 0x1")
+}
+
+private val amazonContent = bytecodePatch {
+    compatibleWith(AMAZON)
+    dependsOn(amazonExtension)
+    execute {
+        for ((owner, initializer) in listOf(
+            "Lcom/amazon/mShop/web/MShopWebView;" to "initialize",
+            "Lcom/amazon/mShop/webview/ConfigurableWebView;" to "initializeGlobalWebSettings",
+        )) {
+            val initialize = mutableClassDefBy(owner).methods.single {
+                it.name == initializer && it.parameterTypes.isEmpty() && it.returnType == "V"
+            }
+            initialize.addInstructions(0,
+                "invoke-static/range {p0 .. p0}, $SEARCH->install(Landroid/webkit/WebView;)V")
+        }
+        for (owner in listOf(
+            "Lcom/amazon/mShop/web/MShopWebViewClient;",
+            "Lcom/amazon/mShop/webview/ConfigurableWebViewClient;",
+        )) {
+            val finish = mutableClassDefBy(owner).methods.single {
+                it.name == "onPageFinished" && it.returnType == "V" &&
+                    it.parameterTypes.map(CharSequence::toString) == listOf(
+                        "Landroid/webkit/WebView;", "Ljava/lang/String;")
+            }
+            finish.addInstructions(0,
+                "invoke-static/range {p1 .. p2}, $SEARCH->onPageFinished(Landroid/webkit/WebView;Ljava/lang/String;)V")
+        }
+    }
+}
