@@ -74,3 +74,14 @@ private val amazonContent = bytecodePatch {
         }
     }
 }
+
+val hideAdsAndSponsored = bytecodePatch(
+    name = "Hide ads and sponsored products",
+    description = "Hides identified Amazon shopping web ads and sponsored product cards locally without changing requests.",
+) {
+    compatibleWith(AMAZON)
+    dependsOn(amazonContent)
+    execute {
+        enableMarker(SEARCH, "hideAdsEnabled")
+    }
+}
