@@ -105,3 +105,12 @@ val hideSubcategoryTray = bytecodePatch(
     dependsOn(amazonContent)
     execute { enableMarker(SEARCH, "hideSubcategoriesEnabled") }
 }
+
+val hideNowSearchTray = bytecodePatch(
+    name = "Hide Amazon Now search tray",
+    description = "Hides the Amazon Now recommendation tray in regular search results.",
+) {
+    compatibleWith(AMAZON)
+    dependsOn(amazonContent)
+    execute { enableMarker(SEARCH, "hideNowTrayEnabled") }
+}
