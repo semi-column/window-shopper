@@ -7,7 +7,7 @@ gson = "2.15.0"
 okhttp = "4.9.2"
 retrofit = "2.9.0"
 kotlin-stdlib = "2.2.0"
-json = "20180813"
+json = "20260814"
 junit = "4.13.2"
 # Bundled by Amazon India; compile-only in the extension.
 webkit = "1.12.1"
