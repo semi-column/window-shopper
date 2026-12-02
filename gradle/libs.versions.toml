@@ -5,7 +5,7 @@ smali = "5eaff5a2c9"
 gson = "2.15.0"
 # Versions bundled by Meesho; the extension compiles against them but never ships them.
 okhttp = "4.9.2"
-retrofit = "2.9.0"
+retrofit = "3.0.0"
 kotlin-stdlib = "2.2.0"
 json = "20180813"
 junit = "4.13.2"
