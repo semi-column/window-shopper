@@ -114,3 +114,12 @@ val hideNowSearchTray = bytecodePatch(
     dependsOn(amazonContent)
     execute { enableMarker(SEARCH, "hideNowTrayEnabled") }
 }
+
+val hideCartRecommendationTrays = bytecodePatch(
+    name = "Hide cart recommendation trays",
+    description = "Hides identified cart recommendation and sponsored trays and their empty card shells without modifying cart items or checkout.",
+) {
+    compatibleWith(AMAZON)
+    dependsOn(amazonContent)
+    execute { enableMarker("Lapp/windowshopper/extension/amazon/Cart;", "enabled") }
+}
