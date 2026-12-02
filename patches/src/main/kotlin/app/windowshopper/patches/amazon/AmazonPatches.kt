@@ -167,3 +167,26 @@ val hideScreenshotSharing = bytecodePatch(
         """.trimIndent(), ExternalLabel("original", screenshot.implementation!!.instructions.first()))
     }
 }
+
+val shoppingTapToPlay = bytecodePatch(
+    name = "Tap-to-play shopping web videos",
+    description = "Requires a playback gesture on India search/product web pages and restores the original policy elsewhere. Muted autoplay and native players are not covered.",
+) {
+    compatibleWith(AMAZON)
+    dependsOn(amazonExtension)
+    execute {
+        enableMarker(SETTINGS, "tapToPlayAvailable")
+        for (owner in listOf(
+            "Lcom/amazon/mShop/web/MShopWebViewClient;",
+            "Lcom/amazon/mShop/webview/ConfigurableWebViewClient;",
+        )) {
+            val start = mutableClassDefBy(owner).methods.single {
+                it.name == "onPageStarted" && it.returnType == "V" &&
+                    it.parameterTypes.map(CharSequence::toString) == listOf(
+                        "Landroid/webkit/WebView;", "Ljava/lang/String;", "Landroid/graphics/Bitmap;")
+            }
+            start.addInstructions(0,
+                "invoke-static/range {p1 .. p2}, $SHOPPING->onPageStarted(Landroid/webkit/WebView;Ljava/lang/String;)V")
+        }
+    }
+}
