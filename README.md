@@ -139,7 +139,7 @@ there is no guarantee that a modified app is undetectable or that an account can
 ## Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v0.3.0](https://github.com/semi-column/window-shopper/releases/tag/v0.3.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;16 patches total
+> **[v0.4.0](https://github.com/semi-column/window-shopper/releases/tag/v0.4.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;25 patches total
 <details open>
 <summary>📦 Meesho&nbsp;&nbsp;•&nbsp;&nbsp;16 patches</summary>
 <br>
@@ -169,6 +169,31 @@ there is no guarantee that a modified app is undetectable or that an account can
 | [Sort loaded search results by rating count](#sort-loaded-search-results-by-rating-count) | Adds a button to sort currently loaded search and category products by product rating count. |  |
 | [Sort search pages by rating count](#sort-search-pages-by-rating-count) | Sorts each returned search page by product rating count, highest first. Does not globally reorder unloaded pages. |  |
 | [Tap-to-play product videos](#tap-to-play-product-videos) | Starts product gallery videos paused while keeping manual playback and the video tab. |  |
+
+</details>
+
+<details open>
+<summary>📦 Amazon India&nbsp;&nbsp;•&nbsp;&nbsp;9 patches</summary>
+<br>
+
+**Package name:** `in.amazon.mShop.android.shopping`
+
+**🎯 Supported versions:**
+
+| 32.20.2.300 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Choose optional Tab bar shortcuts](#choose-optional-tab-bar-shortcuts) | Optionally hides Rufus and Amazon Pay Tab bar shortcuts using native optional-tab handling. Other entry points and essential tabs stay unchanged. | • Hide Rufus tab<br>• Hide Amazon Pay tab |
+| [Hide Amazon Now search tray](#hide-amazon-now-search-tray) | Hides the Amazon Now recommendation tray in regular search results. |  |
+| [Hide ads and sponsored products](#hide-ads-and-sponsored-products) | Hides identified Amazon shopping web ads and sponsored product cards locally without changing requests. |  |
+| [Hide automatic screenshot sharing](#hide-automatic-screenshot-sharing) | Stops product screenshots from automatically opening Amazon's share sheet. Screenshots and manual sharing remain available. |  |
+| [Hide cart recommendation trays](#hide-cart-recommendation-trays) | Hides identified cart recommendation and sponsored trays and their empty card shells without modifying cart items or checkout. |  |
+| [Hide search subcategory tray](#hide-search-subcategory-tray) | Hides the pictured subcategory shortcuts below search filters. Filters and organic results stay unchanged. |  |
+| [Quiet Rufus proactive cues](#quiet-rufus-proactive-cues) | Stops unsolicited Rufus cue animations without disabling manual Rufus entry, eligibility or request handling. |  |
+| [Sort loaded Amazon results by rating count](#sort-loaded-amazon-results-by-rating-count) | Sorts loaded Amazon search products by rating count, and Amazon Now results by price or displayed quantity. Does not fetch unloaded results. |  |
+| [Tap-to-play shopping web videos](#tap-to-play-shopping-web-videos) | Requires a playback gesture on India search/product web pages and restores the original policy elsewhere. Muted autoplay and native players are not covered. |  |
 
 </details>
 
