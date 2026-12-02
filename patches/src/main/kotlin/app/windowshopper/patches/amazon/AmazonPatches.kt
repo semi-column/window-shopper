@@ -147,3 +147,23 @@ val quietRufusCues = bytecodePatch(
         """.trimIndent(), ExternalLabel("original", show.implementation!!.instructions.first()))
     }
 }
+
+val hideScreenshotSharing = bytecodePatch(
+    name = "Hide automatic screenshot sharing",
+    description = "Stops product screenshots from automatically opening Amazon's share sheet. Screenshots and manual sharing remain available.",
+) {
+    compatibleWith(AMAZON)
+    dependsOn(amazonExtension)
+    execute {
+        enableMarker(SETTINGS, "screenshotSharingAvailable")
+        val screenshot = mutableClassDefBy("Lcom/amazon/mShop/bottomsheetframework/screenshot/ScreenshotHelper;")
+            .methods.single { it.name == "onScreenshot" && it.parameterTypes.isEmpty() && it.returnType == "V" }
+        check(screenshot.implementation!!.registerCount > 1) { "Screenshot hook needs a local register" }
+        screenshot.addInstructionsWithLabels(0, """
+            invoke-static {}, $SETTINGS->hideScreenshotSharing()Z
+            move-result v0
+            if-eqz v0, :original
+            return-void
+        """.trimIndent(), ExternalLabel("original", screenshot.implementation!!.instructions.first()))
+    }
+}
