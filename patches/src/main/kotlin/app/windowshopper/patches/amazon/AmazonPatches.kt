@@ -96,3 +96,12 @@ val sortByRatingCount = bytecodePatch(
         enableMarker(SEARCH, "sortEnabled")
     }
 }
+
+val hideSubcategoryTray = bytecodePatch(
+    name = "Hide search subcategory tray",
+    description = "Hides the pictured subcategory shortcuts below search filters. Filters and organic results stay unchanged.",
+) {
+    compatibleWith(AMAZON)
+    dependsOn(amazonContent)
+    execute { enableMarker(SEARCH, "hideSubcategoriesEnabled") }
+}
