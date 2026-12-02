@@ -6,7 +6,7 @@ gson = "2.15.0"
 # Versions bundled by Meesho; the extension compiles against them but never ships them.
 okhttp = "4.9.2"
 retrofit = "2.9.0"
-kotlin-stdlib = "2.2.0"
+kotlin-stdlib = "2.4.21"
 json = "20180813"
 junit = "4.13.2"
 # Bundled by Amazon India; compile-only in the extension.
